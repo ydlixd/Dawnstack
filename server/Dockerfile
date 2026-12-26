@@ -1,5 +1,5 @@
 # 旭栈 · Dawnstack 云端协作服务镜像（多阶段构建）
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.2-eclipse-temurin-27 AS build
 WORKDIR /build
 COPY pom.xml .
 COPY dawnstack-common/pom.xml dawnstack-common/
