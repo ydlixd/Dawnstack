@@ -6,7 +6,7 @@ Dawnstack 是一个基于 Electron 的本地多 Agent 协作桌面客户端：�
 
 ## 运行环境
 
-- Node.js 20+ 与 npm（本次公开快照验证使用 Node.js v24.15.0）
+- Node.js 22.12+ 与 npm（当前 Electron 45 / Vitest 5 依赖要求；本次公开快照验证使用 Node.js v24.15.0）
 - Git（运行发布/仓库相关的单元测试时需要）
 - 可用的图形桌面（`npm run dev`、`npm start`、`npm run smoke` 需要 Electron 窗口）
 - 本次验证环境为 Windows x64；其他桌面系统未在本次公开快照中逐一验证

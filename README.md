@@ -1,4 +1,25 @@
-# Dawnstack
+<div align="center">
+  <img src="code/src/renderer/src/assets/dawnstack-256.png" width="88" alt="Dawnstack icon">
+  <h1>Dawnstack</h1>
+  <p><strong>多 Agent 协作桌面客户端 · 可自托管团队协作服务</strong></p>
+  <p>会话 · 模型配置 · Bot 任务 · 汇智群聊 · 编排工作流 · 统计</p>
+  <p>
+    <a href="https://github.com/ydlixd/Dawnstack/releases/latest"><img src="https://img.shields.io/github/v/release/ydlixd/Dawnstack?style=flat-square&label=release" alt="Latest release"></a>
+    <a href="https://github.com/ydlixd/Dawnstack/actions/workflows/ci.yml"><img src="https://github.com/ydlixd/Dawnstack/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License"></a>
+    <img src="https://img.shields.io/badge/Electron-45-47848F?style=flat-square&logo=electron&logoColor=white" alt="Electron 45">
+    <img src="https://img.shields.io/badge/Java-21-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java 21">
+  </p>
+  <p>
+    <a href="#快速开始">快速开始</a> ·
+    <a href="#功能概览">功能概览</a> ·
+    <a href="#架构与目录">架构</a> ·
+    <a href="https://github.com/ydlixd/Dawnstack/releases/latest">Release 下载</a> ·
+    <a href="#english">English</a>
+  </p>
+</div>
+
+> **公开源码快照**：Release 提供源码归档与服务端可执行 JAR，**不包含已签名的 Electron 安装包**；桌面客户端需从源码构建。本仓库不提供固定默认口令。
 
 Dawnstack 是一个多 Agent 协作桌面客户端，配套可自托管的 Java 云端协作服务。
 
@@ -10,6 +31,19 @@ Dawnstack 是一个多 Agent 协作桌面客户端，配套可自托管的 Java 
 - [`.github/`](.github/)：CI、标签发布流程与 Issue / PR 模板。
 
 内部发布控制台、下载页、产品说明文档和私有签名 / 发布脚本不在公开范围内。本仓库不提供任何默认登录口令，也不发布已签名的 Electron 安装包。
+
+![Dawnstack 会话工作台（演示模式）](docs/screenshots/workspace.png)
+
+<details>
+<summary>更多界面截图：统计视图、登录窗口（演示模式）</summary>
+
+![Dawnstack 统计视图](docs/screenshots/analytics.png)
+
+![Dawnstack 登录窗口](docs/screenshots/login.png)
+
+</details>
+
+*界面截图由仓库自带的 smoke 场景在模拟引擎与隔离演示数据下生成，不代表真实账户或业务数据。*
 
 ## 功能概览
 
@@ -162,3 +196,9 @@ sha256sum -c SHA256SUMS
 - [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)：社区行为准则
 - [CHANGELOG.md](CHANGELOG.md)：公开变更记录
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：第三方组件说明
+
+## English
+
+**Dawnstack** is a local-first multi-agent desktop workspace for developers, with an optional self-hostable Java collaboration service. The Electron + React + TypeScript client manages local sessions, agent CLI processes, model configuration, bot tasks, group chats, orchestration workflows, and usage statistics. A Java 21 / Spring Boot server adds accounts, teams, sharing, sync, real-time events, and audit logs.
+
+The repository is an Apache-2.0 source snapshot containing the client and server source, architecture and configuration docs, CI, and a v1.3.26 release with a server JAR, source archive, and SHA-256 checksums. It does **not** include a signed Electron installer, default credentials, or private release tooling; build the desktop client from source with Node.js 22.12+ and npm. See [Quick start](#快速开始) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Issues and contributions are welcome.
