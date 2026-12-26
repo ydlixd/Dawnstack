@@ -14,6 +14,7 @@
     <a href="#快速开始">快速开始</a> ·
     <a href="#功能概览">功能概览</a> ·
     <a href="#架构与目录">架构</a> ·
+    <a href="https://xustack-download.pages.dev/">官网</a> ·
     <a href="https://github.com/ydlixd/Dawnstack/releases/latest">Release 下载</a> ·
     <a href="#english">English</a>
   </p>
