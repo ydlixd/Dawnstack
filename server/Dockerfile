@@ -14,7 +14,7 @@ RUN mvn -B -q dependency:go-offline -DskipTests || true
 COPY . .
 RUN mvn -B -DskipTests package
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 # add by ydlixd 2026-12-23: 安全修复 M7，容器以非 root 用户运行，避免容器内进程提权 / 写入宿主机挂载
 RUN groupadd --system dawnstack \
