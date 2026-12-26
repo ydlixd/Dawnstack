@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- add by ydlixd 2026-12-22: 安全修复 M-02，补齐 object-src（禁插件）、base-uri（防 base 劫持）、font-src 与 frame-ancestors（防嵌套） -->
+    <!-- add by ydlixd 2026-12-22: 安全修复 M-01，connect-src 收窄为 'self'（原 ws://localhost:* http://localhost:* 通配本机任意端口）。
+         渲染层无任何 fetch/WebSocket 调用，网络访问统一由主进程经 IPC 代理；开发态 HMR 由主进程下发的响应头 CSP 单独放行 dev server origin。 -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; connect-src 'self'"
+    />
+    <title>Dawnstack</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,56 @@
+version: "3.9"
+
+services:
+  server:
+    build: .
+    image: dawnstack/server:1.0.0
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: 8080
+      DB_URL: jdbc:postgresql://postgres:5432/dawnstack
+      DB_USER: dawnstack
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      UPLOAD_DIR: /data/uploads
+      REDIS_HOST: redis
+      JWT_REFRESH_STORE: redis
+      # 可选：留空时首次启动生成 24 位强口令并仅输出到服务端日志一次
+      DAWNSTACK_ADMIN_PASSWORD: ${DAWNSTACK_ADMIN_PASSWORD:-}
+      DAWNSTACK_JWT_KEY_DIRECTORY: /data/jwt
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-app://dawnstack}
+      WS_ALLOWED_ORIGINS: ${WS_ALLOWED_ORIGINS:-app://dawnstack}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - uploads:/data/uploads
+      - jwtkeys:/data/jwt
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: dawnstack
+      POSTGRES_USER: dawnstack
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dawnstack -d dawnstack"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # 刷新令牌与在线状态缓存（prod profile 默认使用 Redis 存储刷新令牌）
+  redis:
+    image: redis:7
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  uploads:
+  jwtkeys:

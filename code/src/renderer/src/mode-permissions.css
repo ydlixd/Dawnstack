@@ -1,0 +1,87 @@
+/* 会话窗口 · 权限模式选择（仅可查看 / 工作区内修改 / 完全权限）
+ * 视觉参照 DeepSeek Harness 的权限预设菜单：盾牌图标 + 文案 + 选中对勾。
+ */
+.pill.mode-trigger {
+  padding: 0 6px 0 9px;
+  gap: 5px;
+  font-weight: 500;
+}
+.pill.mode-trigger.open {
+  border-color: var(--peri);
+  background: var(--panel);
+  color: var(--text);
+}
+.pill .mode-trigger-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.mode-trigger .mode-chevron {
+  width: 11px;
+  height: 11px;
+  color: var(--muted);
+  transition: transform .12s ease;
+}
+.mode-trigger.open .mode-chevron {
+  transform: rotate(180deg);
+}
+
+.popover.mode-pop {
+  width: 214px;
+  min-width: 204px;
+  max-width: 232px;
+  padding: 6px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.popover.mode-pop .mode-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 10px 7px 11px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+.popover.mode-pop .mode-option:hover {
+  background: var(--panel-2);
+}
+.popover.mode-pop .mode-option.active {
+  background: transparent;
+  color: var(--text);
+}
+.popover.mode-pop .mode-option.active:hover {
+  background: var(--panel-2);
+}
+.mode-option-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--text-2);
+}
+.mode-option-icon svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.mode-option-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.popover.mode-pop .mode-option .tick {
+  flex: none;
+  margin-left: auto;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1;
+}

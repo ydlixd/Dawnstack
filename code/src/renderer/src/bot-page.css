@@ -1,0 +1,291 @@
+/* Bot 会话窗口
+ * 结构、尺寸、颜色与间距全部沿用普通会话窗口：
+ * chat-layout / sessions-panel / chat-main / main-head / chat-scroll / chat-inner /
+ * msg-user / msg-assistant / msg-head / run-strip / msg-digest / msg-actions / composer。
+ * 本文件只声明 Bot 专属的任务分组、监督进度和执行过程细节，不再覆盖会话窗口的布局尺寸。
+ */
+
+.bot-chat-layout { min-width: 0; }
+.bot-thread { min-width: 0; }
+
+/* —— 左侧任务列表：沿用 sessions-panel 的 sp-*、chip、sess-tools、sess-list、sess-item 外观 —— */
+.bot-group-head { position: relative; display: flex; align-items: center; min-width: 0; }
+.bot-history-group:has(.bot-group-delete) .bot-group-toggle { padding-right: 24px; }
+.bot-group-delete {
+  position: absolute;
+  right: 0;
+  top: 6px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s, background .15s, color .15s;
+}
+.bot-history-group:hover .bot-group-delete,
+.bot-history-group:focus-within .bot-group-delete { opacity: 1; pointer-events: auto; }
+.bot-group-delete:hover { color: var(--red); background: var(--red-soft); }
+.bot-group-delete svg { width: 11px; height: 11px; }
+.bot-group-items { display: flex; flex-direction: column; min-width: 0; }
+.bot-group-empty { padding: 4px 8px 9px 24px; color: var(--muted); font-size: 10.5px; line-height: 1.6; }
+.bot-group-form { flex: none; display: flex; align-items: center; gap: 5px; margin: 0 14px 8px; }
+.bot-group-form input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  outline: 0;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 11.5px;
+}
+.bot-group-form input:focus { border-color: var(--peri); box-shadow: 0 0 0 3px rgba(142, 156, 255, .14); }
+.bot-group-form .btn { height: 32px; padding: 0 9px; font-size: 10.5px; }
+.bot-new-task { padding: 0 11px; }
+.bot-group-add {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: .15s;
+}
+.bot-group-add:hover { border-color: var(--peri); background: var(--peri-soft); color: var(--indigo); }
+.bot-group-add svg { width: 12px; height: 12px; flex: none; }
+
+.bot-history-item.is-running { padding-bottom: 12px; }
+.bot-history-progress { position: absolute; left: 53px; right: 10px; bottom: 5px; height: 2px; border-radius: 2px; overflow: hidden; background: var(--line); }
+.bot-history-progress i { display: block; height: 100%; border-radius: inherit; background: var(--indigo); transition: width .3s ease; }
+
+/* 分组选择与删除同会话的删除按钮一样，悬停/聚焦时出现，不打破任务列表的会话卡片外观。 */
+.bot-history-actions { display: none; align-items: center; gap: 2px; }
+.bot-history-item:hover .bot-history-actions,
+.bot-history-item:focus-within .bot-history-actions { display: flex; }
+.bot-history-item:focus-within .sess-del { display: grid; }
+.bot-history-group-select {
+  position: absolute;
+  right: 6px;
+  top: 36px;
+  max-width: 86px;
+  height: 22px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 9.5px;
+  outline: 0;
+  box-shadow: 0 3px 10px rgba(11, 16, 38, .10);
+}
+.bot-history-group-select:focus { border-color: var(--peri); }
+
+/* —— 消息区：Bot 作为会话助手，使用 chat 的消息结构与 margin —— */
+.bot-avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: linear-gradient(135deg, #6C7BFF, #4A57D6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 4px 10px rgba(11, 16, 38, .10);
+}
+.bot-avatar.small { width: 27px; height: 27px; border-radius: 8px; }
+.bot-avatar.small svg { width: 15px; height: 15px; }
+.bot-head-dir { min-width: 0; max-width: 360px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: bottom; }
+.bot-workspace .chat-head-tools .icon-btn:disabled { opacity: .45; cursor: not-allowed; background: transparent; }
+
+/* 失败补救、自动返工等透明提示：和小结里的提示行一样克制，不做大色块卡片。 */
+.bot-recovery-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0 0 10px 35px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+.bot-recovery-note > svg { flex: none; margin-top: 2px; color: var(--amber); }
+.bot-recovery-note span { min-width: 0; overflow-wrap: anywhere; }
+.bot-recovery-note.is-quality > svg { color: var(--indigo); }
+.bot-acceptance-note > svg { color: var(--indigo); }
+.bot-acceptance-note.is-blocked { color: var(--red); border-color: rgba(215, 91, 84, .16); background: rgba(215, 91, 84, .06); }
+.bot-acceptance-note.is-blocked > svg { color: var(--red); }
+
+/* Bot 调度过程嵌入会话窗口自己的执行过程折叠条（.run-strip / .agent-proc-list）。 */
+.bot-run-strip.is-error .run-state { color: var(--red); }
+.bot-run-progress { height: 3px; margin: 4px 2px 5px; overflow: hidden; border-radius: 3px; background: var(--line); }
+.bot-run-progress i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--indigo), var(--peri)); transition: width .35s ease; }
+
+.bot-plan { margin: 1px 0 4px; border: 0; border-radius: 0; background: transparent; color: var(--muted); font-size: 12px; }
+.bot-plan summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 27px;
+  padding: 0 4px;
+  border-radius: 6px;
+  color: inherit;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+.bot-plan summary::-webkit-details-marker { display: none; }
+.bot-plan summary:hover { background: var(--panel-2); color: var(--text-2); }
+.bot-plan summary svg { flex: none; width: 13px; height: 13px; }
+.bot-plan summary::after { content: '展开'; margin-left: auto; color: var(--muted-2); font-size: 10px; }
+.bot-plan[open] summary::after { content: '收起'; }
+.bot-plan-body {
+  margin: 0 0 6px 22px;
+  padding: 2px 4px 4px 10px;
+  border-left: 2px solid var(--line);
+  max-height: 260px;
+  overflow: auto;
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.72;
+}
+.bot-plan-body .md { font-size: 12px; line-height: 1.72; }
+.bot-plan-body .md h1, .bot-plan-body .md h2, .bot-plan-body .md h3 { margin: 5px 0 3px; font-size: 12px; font-weight: 600; color: var(--text-2); }
+.bot-plan-body .md table { display: block; max-width: 100%; overflow-x: auto; }
+
+.bot-step-title { min-width: 0; }
+.bot-step-summary { min-width: 0; }
+.bot-step-lead .bot-spinner.small { width: 10px; height: 10px; border-width: 1.5px; }
+.bot-step.is-error .bot-step-lead,
+.bot-step.is-error .bot-step-summary { color: var(--red); }
+.bot-step.is-error .bot-step-lead { -webkit-text-fill-color: currentColor; }
+.bot-step-detail { min-width: 0; }
+.bot-step-detail .msg-body, .bot-step-detail .msg-digest { margin-left: 0; margin-top: 0; }
+.bot-step-task { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-2); font-size: 11.5px; line-height: 1.68; max-height: 180px; overflow-y: auto; }
+.bot-step-facts { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.bot-step-workdir, .bot-step-expected { display: flex; align-items: flex-start; gap: 5px; min-width: 0; color: var(--text-2); font-size: 11px; line-height: 1.65; overflow-wrap: anywhere; }
+.bot-step-workdir svg { flex: none; margin-top: 3px; color: var(--muted); }
+.bot-step-expected b { flex: none; padding: 0 5px; border-radius: 5px; background: var(--peri-soft); color: var(--indigo); font-size: 9.5px; font-weight: 600; line-height: 17px; }
+.bot-step-error { color: var(--red); font-size: 11.5px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bot-step-output { margin: 0; padding: 0; border: 0; background: transparent; color: var(--text); }
+
+/* 实现类任务实际改动文件：附在最终汇总下方的低对比信息行。 */
+.bot-changed-files {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 9px 0 0 35px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+.bot-changed-label { flex: none; display: inline-flex; align-items: center; gap: 4px; color: var(--text-2); }
+.bot-changed-label svg { flex: none; }
+.bot-changed-list { min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.bot-changed-list code { padding: 1px 5px; border-radius: 5px; background: var(--panel); color: var(--text-2); font: 10px/1.6 Consolas, "Microsoft YaHei", monospace; overflow-wrap: anywhere; }
+.bot-changed-list small { color: var(--muted); font-size: 10px; }
+
+.bot-run-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 8px 0 0 35px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+.bot-run-note > svg { flex: none; margin-top: 2px; }
+.bot-run-note span { min-width: 0; overflow-wrap: anywhere; }
+.bot-run-note.is-error { color: var(--red); background: rgba(215, 91, 84, .07); border-color: rgba(215, 91, 84, .16); }
+
+/* 空状态：同一 empty-chat / empty-sugs 结构，只是头像换成 Bot。 */
+.bot-empty-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 15px;
+  border-radius: 17px;
+  color: #fff;
+  background: linear-gradient(135deg, #6C7BFF, #4A57D6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 8px 20px rgba(74, 87, 214, .20);
+}
+
+/* 输入区的模型/权限弹层与会话窗口共用 .popover.model-pop / .mode-pop 的固定居中定位和尺寸。 */
+.bot-pick { display: flex; align-items: center; flex: none; }
+.bot-pick .pill:disabled { opacity: .55; cursor: not-allowed; }
+.bot-chat-composer .send-btn .bot-spinner { width: 13px; height: 13px; border-color: currentColor; border-right-color: transparent; }
+.bot-chat-composer .send-btn:disabled .bot-spinner { opacity: .7; }
+
+.bot-spinner {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: botSpin .8s linear infinite;
+}
+.bot-spinner.small { width: 9px; height: 9px; border-width: 1.5px; }
+@keyframes botSpin { to { transform: rotate(360deg); } }
+
+/* Bot 历史执行记录：每次调度独立折叠，保留失败原因、验收阻塞与全部节点输出。 */
+.bot-attempt-history { margin: 10px 0 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
+.bot-attempt-history-title { display: flex; align-items: center; gap: 6px; padding: 8px 11px; border-bottom: 1px solid var(--line); color: var(--text-2); font-size: 12px; font-weight: 650; }
+.bot-attempt-history-title svg { flex: none; color: var(--muted); }
+.bot-attempt-history-title small { margin-left: auto; color: var(--muted-2); font-size: 10.5px; font-weight: 500; }
+.bot-attempt { border-top: 1px solid var(--line); }
+.bot-attempt:first-of-type { border-top: 0; }
+.bot-attempt > summary { list-style: none; display: flex; align-items: center; gap: 7px; min-height: 34px; padding: 6px 11px; cursor: pointer; color: var(--text-2); font-size: 11.5px; }
+.bot-attempt > summary::-webkit-details-marker { display: none; }
+.bot-attempt > summary:hover { background: var(--panel-2); }
+.bot-attempt-no { flex: none; font-weight: 650; }
+.bot-attempt-kind { flex: none; padding: 1px 6px; border-radius: 6px; background: var(--panel-2); color: var(--muted); font-size: 10px; }
+.bot-attempt-status { flex: none; font-size: 10.5px; font-weight: 650; }
+.bot-attempt-status.is-success { color: var(--green, #219665); }
+.bot-attempt-status.is-error { color: var(--red, #d9483f); }
+.bot-attempt-status.is-stopped { color: var(--orange, #c88619); }
+.bot-attempt-meta { min-width: 0; color: var(--muted); font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bot-attempt-chevron { margin-left: auto; display: grid; place-items: center; color: var(--muted-2); transition: transform .14s ease; }
+.bot-attempt[open] .bot-attempt-chevron { transform: rotate(180deg); }
+.bot-attempt-body { padding: 2px 11px 10px; }
+.bot-attempt-note { margin: 3px 0 7px; color: var(--muted); font-size: 11px; line-height: 1.65; overflow-wrap: anywhere; }
+.bot-attempt-note b { color: var(--text-2); font-weight: 600; }
+.bot-attempt-error { margin: 4px 0 7px; padding: 7px 9px; border-radius: 8px; background: rgba(215, 91, 84, .07); color: var(--red, #d9483f); font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
+.bot-attempt-acceptance { margin: 4px 0 7px; padding: 7px 9px; border-radius: 8px; background: rgba(232, 151, 45, .08); color: var(--text-2); font-size: 11px; line-height: 1.65; }
+.bot-attempt-acceptance ul { margin: 3px 0 0; padding-left: 18px; }
+.bot-attempt-acceptance li { margin: 2px 0; overflow-wrap: anywhere; }
+.bot-attempt-steps { margin-top: 2px; }
+.bot-attempt-empty { padding: 5px 1px; color: var(--muted-2); font-size: 11px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bot-spinner { animation: none; }
+  .bot-run-progress i, .bot-history-progress i, .bot-group-delete, .bot-send-btn { transition: none; }
+}

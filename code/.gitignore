@@ -1,0 +1,10 @@
+node_modules/
+out/
+dist/
+coverage/
+*.log
+*.tsbuildinfo
+.DS_Store
+build/*
+!build/installer.nsh
+smoke-output/

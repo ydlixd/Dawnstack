@@ -1,0 +1,92 @@
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-stacktrace: never
+
+spring:
+  application:
+    name: dawnstack-server
+  datasource:
+    url: ${DB_URL:jdbc:h2:file:./data/dawnstack;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+    driver-class-name: ${DB_DRIVER:org.h2.Driver}
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+  jackson:
+    time-zone: UTC
+    serialization:
+      write-dates-as-timestamps: false
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+
+dawnstack:
+  bootstrap:
+    # 仅用户表为空时生效；为空则生成强随机口令并仅在首次启动日志输出一次
+    admin-password: ${DAWNSTACK_ADMIN_PASSWORD:}
+  # 可选兼容旧部署；默认 false。显式开启也只创建禁用且无可用口令的 demo 账号
+  seed-demo: ${DAWNSTACK_SEED_DEMO:false}
+  jwt:
+    access-token-ttl: 15m
+    refresh-token-ttl: 7d
+    # 显式成对密钥优先；也可用 DAWNSTACK_JWT_PRIVATE_KEY / PUBLIC_KEY 注入内联 PEM
+    private-key: ${DAWNSTACK_JWT_PRIVATE_KEY:}
+    public-key: ${DAWNSTACK_JWT_PUBLIC_KEY:}
+    private-key-path: ${DAWNSTACK_JWT_PRIVATE_KEY_PATH:${JWT_PRIVATE_KEY_PATH:}}
+    public-key-path: ${DAWNSTACK_JWT_PUBLIC_KEY_PATH:${JWT_PUBLIC_KEY_PATH:}}
+    # 未配置显式密钥时，首次启动生成并在此目录持久化，重启复用（多实例请改用共享密钥）
+    key-directory: ${DAWNSTACK_JWT_KEY_DIRECTORY:./data/jwt}
+  storage:
+    type: ${STORAGE_TYPE:local}
+    local-dir: ${UPLOAD_DIR:./data/uploads}
+    minio:
+      endpoint: ${MINIO_ENDPOINT:}
+      access-key: ${MINIO_ACCESS_KEY:}
+      secret-key: ${MINIO_SECRET_KEY:}
+      bucket: ${MINIO_BUCKET:dawnstack}
+      region: ${MINIO_REGION:us-east-1}
+  security:
+    # 明确的来源，不放开通配端口或裸 *；本地 Vite 开发默认端口为 5173
+    allowed-origins: ${ALLOWED_ORIGINS:app://dawnstack,http://localhost:5173,http://127.0.0.1:5173}
+    ws-allowed-origins: ${WS_ALLOWED_ORIGINS:app://dawnstack,http://localhost:5173,http://127.0.0.1:5173}
+  rate-limit:
+    auth-per-minute: ${RATE_LIMIT_AUTH_PER_MINUTE:60}
+    share-per-minute: ${RATE_LIMIT_SHARE_PER_MINUTE:20}
+  oidc:
+    enabled: ${OIDC_ENABLED:false}
+    issuer: ${OIDC_ISSUER:}
+    authorization-endpoint: ${OIDC_AUTHORIZATION_ENDPOINT:}
+    token-endpoint: ${OIDC_TOKEN_ENDPOINT:}
+    userinfo-endpoint: ${OIDC_USERINFO_ENDPOINT:}
+    client-id: ${OIDC_CLIENT_ID:}
+    client-secret: ${OIDC_CLIENT_SECRET:}
+    scopes: ${OIDC_SCOPES:openid profile email}
+    redirect-uri: ${OIDC_REDIRECT_URI:}
+  kb:
+    version-retain: ${KB_VERSION_RETAIN:50}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    root: INFO
+    com.dawnstack: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId:-}] %logger{36} - %msg%n"
