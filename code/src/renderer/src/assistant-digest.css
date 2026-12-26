@@ -1,0 +1,182 @@
+/* 会话窗口 · 助手消息速览（结论 + 要点 + 目录；全文按需展开）
+ * 不画卡片：与普通回答共用同一正文左边界和可用宽度，没有底色、外框、圆角或阴影。
+ */
+.msg-digest {
+  margin: 7px 0 0 35px;
+  padding: 0;
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  min-width: 0;
+}
+.msg-digest.is-running {
+  padding-bottom: 0;
+}
+.msg-digest-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-height: 20px;
+  line-height: 1.5;
+}
+.msg-digest-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--indigo);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .4px;
+  white-space: nowrap;
+}
+.msg-digest-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+.msg-digest-mark svg {
+  width: 12px;
+  height: 12px;
+}
+.msg-digest-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 400;
+}
+.msg-digest-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  padding: 0 6px;
+  margin-left: auto;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--indigo);
+  font: inherit;
+  font-size: 10.5px;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s, border-color .15s;
+}
+.msg-digest-toggle:hover {
+  background: var(--peri-soft);
+  border-color: var(--line);
+}
+.msg-digest-toggle:focus-visible {
+  outline: 2px solid var(--peri);
+  outline-offset: 1px;
+}
+.msg-digest-toggle svg {
+  width: 12px;
+  height: 12px;
+  transition: transform .15s ease;
+}
+.msg-digest-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.msg-digest-brief {
+  margin: 5px 0 0;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.65;
+  letter-spacing: -.05px;
+  overflow-wrap: anywhere;
+}
+.msg-digest.is-running .msg-digest-brief {
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 450;
+}
+.msg-digest-points {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.msg-digest-points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--text-2);
+  font-size: 12.5px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.msg-digest-dot {
+  flex: none;
+  width: 4px;
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: var(--indigo);
+  opacity: .7;
+}
+.msg-digest-outline {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 9px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--line);
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+.msg-digest-outline > span {
+  flex: none;
+  padding: 0;
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 18px;
+  letter-spacing: .2px;
+}
+.msg-digest-outline p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.msg-digest-pulse {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--indigo);
+  animation: msgDigestPulse 1.3s ease-in-out infinite;
+}
+@keyframes msgDigestPulse {
+  0%, 100% { opacity: .3; transform: scale(.85); }
+  45% { opacity: 1; transform: scale(1); }
+}
+/* 展开后的完整原文：在速览下方，用一条细分隔线与摘要衔接 */
+.msg-body-full {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  max-width: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .msg-digest-pulse { animation: none; opacity: 1; }
+  .msg-digest-toggle, .msg-digest-toggle svg { transition: none; }
+}

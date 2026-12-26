@@ -1,0 +1,46 @@
+# 操作系统与编辑器
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.suo
+*.user
+*.swp
+*~
+
+# 环境变量与本地密钥（.env.example 是需要提交的模板）
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+server/deploy/secrets/
+server/deploy/certs/
+
+# 客户端本机账号与首次登录凭据（仅应存在于用户数据目录）
+first-login.txt
+accounts.json
+initial-account.ini
+
+# Node / Electron
+node_modules/
+code/node_modules/
+code/out/
+code/dist/
+code/coverage/
+code/smoke-output/
+
+# Java / Maven
+server/**/target/
+server/data/
+server/update-server/data/
+
+# 日志与临时文件
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.tmp/
+tmp/

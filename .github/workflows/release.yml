@@ -1,0 +1,116 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: 构建并发布 ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出标签对应源码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: code/package-lock.json
+
+      - name: 安装客户端依赖
+        working-directory: code
+        run: npm ci
+
+      - name: 测试、类型检查并构建客户端
+        working-directory: code
+        run: |
+          npm test
+          npm run typecheck
+          npm run build
+
+      - name: 安装 JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: server/pom.xml
+
+      - name: 测试并打包服务端
+        working-directory: server
+        run: |
+          mvn -B test
+          mvn -B -DskipTests package
+
+      - name: 读取服务端版本
+        id: server-version
+        working-directory: server
+        run: |
+          version="$(mvn -B -q -DforceStdout help:evaluate -Dexpression=project.version | tr -d '\r' | tail -n 1)"
+          if [ -z "$version" ]; then
+            echo "无法从 Maven 读取服务端版本" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: 生成源码归档
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          git archive --format=zip --prefix="Dawnstack-${TAG}/" -o "Dawnstack-${TAG}-source.zip" "${TAG}"
+
+      - name: 检查源码归档不含构建产物或引擎包
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if unzip -Z1 "Dawnstack-${TAG}-source.zip" | grep -E '(^|/)(node_modules|target|engine-bundles)/|\.(exe|msi|dmg|pkg|AppImage|asar|7z)$'; then
+            echo "源码归档包含不允许的构建产物、安装器或引擎包" >&2
+            exit 1
+          fi
+
+      - name: 收集服务端 JAR
+        env:
+          SERVER_VERSION: ${{ steps.server-version.outputs.version }}
+        run: |
+          cp "server/dawnstack-boot/target/dawnstack-boot-${SERVER_VERSION}.jar" "dawnstack-server-${SERVER_VERSION}.jar"
+
+      - name: 生成 SHA-256 校验文件
+        env:
+          TAG: ${{ github.ref_name }}
+          SERVER_VERSION: ${{ steps.server-version.outputs.version }}
+        run: |
+          sha256sum "Dawnstack-${TAG}-source.zip" "dawnstack-server-${SERVER_VERSION}.jar" > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: 发布 GitHub Release 资产
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          SERVER_VERSION: ${{ steps.server-version.outputs.version }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              "Dawnstack-${TAG}-source.zip" \
+              "dawnstack-server-${SERVER_VERSION}.jar" \
+              SHA256SUMS --clobber
+          else
+            gh release create "$TAG" \
+              "Dawnstack-${TAG}-source.zip" \
+              "dawnstack-server-${SERVER_VERSION}.jar" \
+              SHA256SUMS \
+              --title "Dawnstack ${TAG}" \
+              --generate-notes \
+              --verify-tag
+          fi

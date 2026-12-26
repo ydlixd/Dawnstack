@@ -1,0 +1,54 @@
+# 应用标识沿用旧版，确保安装器能识别「千手 QianShou」旧版并原位升级，避免并存安装和重复快捷方式
+appId: com.qianshou.app
+productName: Dawnstack
+# 安装包体积主要由已预压缩的 engines/*.7z 构成；store 跳过重复压缩，
+# 实测 NSIS 步骤约 250s → 60s（安装包约 +310MB，上传耗时远小于节省的压缩时间）。
+compression: store
+directories:
+  buildResources: resources
+  output: dist
+files:
+  - out/**/*
+  - package.json
+extraResources:
+  - from: resources/icon.png
+    to: icon.png
+  - from: resources/icon.ico
+    to: icon.ico
+  - from: engine-bundles
+    to: engine-bundles
+    filter:
+      - "**/*"
+      - "!idp.7z"
+win:
+  icon: resources/icon.ico
+  target:
+    - nsis
+  artifactName: "Dawnstack-${version}-windows-${env.DAWNSTACK_ARTIFACT_ARCH}.${ext}"
+  signtoolOptions:
+    signingHashAlgorithms:
+      - sha256
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  shortcutName: Dawnstack
+  include: build/installer.nsh
+  # 本客户端的自动更新使用自定义增量补丁（不是 electron-updater 的 blockmap），
+  # 关闭 blockmap 可省去对 1.6GB 安装包的整包摘要计算。
+  differentialPackage: false
+mac:
+  icon: resources/icon.png
+  target:
+    - dmg
+    - zip
+  artifactName: "Dawnstack-${version}-macos-${env.DAWNSTACK_ARTIFACT_ARCH}.${ext}"
+  category: public.app-category.developer-tools
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: resources/entitlements.mac.plist
+  entitlementsInherit: resources/entitlements.mac.plist
+linux:
+  icon: resources/icon.png
+  target:
+    - AppImage
+  artifactName: "Dawnstack-${version}-linux-${env.DAWNSTACK_ARTIFACT_ARCH}.${ext}"

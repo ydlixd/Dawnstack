@@ -1,0 +1,12 @@
+.git
+.gitignore
+.idea
+*.iml
+*.log
+.env
+.env.*
+**/target
+data
+**/data
+deploy
+update-server

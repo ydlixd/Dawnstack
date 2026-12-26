@@ -1,0 +1,17 @@
+target/
+data/
+.env
+.env.*
+!.env.example
+*.log
+.idea/
+*.iml
+deploy/secrets/
+deploy/certs/
+update-server/data/
+*.pem
+*.key
+*.p12
+*.jks
+*.crt
+*.cer
